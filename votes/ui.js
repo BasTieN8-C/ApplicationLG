@@ -16,23 +16,43 @@ function draw()
         const snapshot = buildProjectorSnapshot();
         const publicInfo = [];
 
-        if (G.stepValidated && G.cur && /voyante/i.test(`${G.cur.title || ''} ${G.cur.text || ''}`) && G.sel.length)
+        if (
+            G.stepValidated &&
+            G.cur &&
+            G.cur.key === 'VOYANTE' &&
+            G.sel.length
+        )
         {
             const seenPlayer = G.sel[0];
-            publicInfo.push(`Voyante : ${seenPlayer.name} avait la carte ${ROLES[seenPlayer.role]}.`);
+            publicInfo.push(
+                `Voyante : carte vue — ${seenPlayer.name} était ${ROLES[seenPlayer.role]}.`
+            );
         }
 
-        if (G.cur && G.cur.isHealChoice)
+        if (G.cur && G.cur.isHealChoice && G.wolfTarget)
         {
-            const text = G.cur.text || '';
-            const victim = G.players
-                .filter(p => p.name && text.includes(p.name))
-                .sort((a, b) => b.name.length - a.name.length)[0];
-            publicInfo.push(`Sorcière — potion de soin : ${victim ? `sauver ${victim.name}` : text}`);
+            publicInfo.push(
+                `Sorcière — potion de soin : ce joueur est mort : ${G.wolfTarget.name}.`
+            );
         }
-        else if (G.cur && /sorcière|sorciere/i.test(`${G.cur.title || ''} ${G.cur.text || ''}`) && G.sel.length)
+
+        if (G.witchHealTarget && G.witchHealChoice)
         {
-            publicInfo.push(`Sorcière — potion de mort : cible ${G.sel.map(p => p.name).join(', ')}.`);
+            publicInfo.push(
+                `Sorcière — potion de soin : ${G.witchHealTarget.name} a été ${G.witchHealChoice}.`
+            );
+        }
+
+        if (
+            G.stepValidated &&
+            G.cur &&
+            G.cur.key === 'SORCIERE' &&
+            G.sel.length
+        )
+        {
+            publicInfo.push(
+                `Sorcière — potion de mort : cible ${G.sel.map(p => p.name).join(', ')}.`
+            );
         }
 
         syncProjector({
@@ -65,7 +85,7 @@ function renderDistributionScreen()
 
     app.innerHTML = `<div class="wrap">
         <header class="row">
-            <h1>🎭 Distribution des rôles</h1>
+            <h1>Distribution des rôles</h1>
             <div class="row">
                 <button data-a="open-proj">Écran public</button>
                 <button data-a="back-setup">Modifier</button>
@@ -294,9 +314,9 @@ function renderWitchHealModal()
     const victim = G.players
         .filter(p => p.name && text.includes(p.name))
         .sort((a, b) => b.name.length - a.name.length)[0];
-    const prompt = victim
-        ? `Cette personne est morte : ${victim.name}. Veux-tu la sauver ?`
-        : text;
+        const prompt = victim
+            ? `Ce joueur est mort : ${victim.name}. Veux-tu le soigner ?`
+            : text;
 
     return `<div class="modal-bg">
         <div class="modal">
@@ -346,7 +366,7 @@ function renderGameScreen()
 {
     app.innerHTML = `<div class="wrap">
         <header class="row">
-            <h1>🐺 Loup-Garou — ${esc(G.phase)}</h1>
+            <h1>Loup-Garou  — ${esc(G.phase)}</h1>
             <div class="row">
                 <button data-a="dictator-mode">👑 Tir Dictateur</button>
                 <button data-a="open-proj">Écran public</button>

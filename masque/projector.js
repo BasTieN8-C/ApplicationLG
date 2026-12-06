@@ -96,6 +96,22 @@ function renderProjectorView(snap)
         ${noteBanner}
         <div class="grid">${cards}</div>
     </div>`;
+
+    const publicBanner = snap.publicInfo && snap.publicInfo.length
+        ? `<div class="public-info">${snap.publicInfo.map(info =>
+            `<p>${esc(info)}</p>`).join('')}</div>`
+        : '';
+
+    app.innerHTML = `<div class="wrap proj">
+        <header class="row">
+            <h1>Loup-Garou</h1>
+            <span class="tag">${esc(snap.phase || '')}</span>
+        </header>
+        ${endBanner}
+        ${noteBanner}
+        ${publicBanner}
+        <div class="grid">${cards}</div>
+    </div>`;
 }
 
 function runProjector()

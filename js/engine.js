@@ -201,10 +201,15 @@ function validateCurrentStep(chosen)
         return;
     }
 
+    G.sel = Array.isArray(chosen)
+        ? chosen.slice()
+        : (G.sel || []).slice();
+
     const onOkFn = G.cur.onOk;
-    G.sel           = [];
     G.stepValidated = true;
-    G._pendingNext  = typeof onOkFn === 'function' ? () => onOkFn(chosen) : () => nextStep();
+    G._pendingNext = typeof onOkFn === 'function'
+        ? () => onOkFn(G.sel.slice())
+        : () => nextStep();
 
     if (typeof draw === 'function')
     {
@@ -263,6 +268,9 @@ function startNight()
     G.protTarget      = null;
     G.poisTarget      = null;
     G.dictatorTarget  = null;
+    G.witchHealChoice = null;
+    G.witchHealTarget = null;
+    G.witchKillTarget = null;
     G.healedTonight   = false;
     G.stepValidated   = false;
     G._pendingNext    = null;
@@ -642,8 +650,10 @@ function stepSorciere()
 
     step.onOk = () =>
     {
-        G.healUsed      = true;
+        G.healUsed = true;
         G.healedTonight = true;
+        G.witchHealChoice = 'soigné';
+        G.witchHealTarget = victim;
         writeLog(`Sorcière soigne #${victim.number} ${victim.name}`);
         G.recap.push(`La Sorcière a soigné #${victim.number} ${victim.name}.`);
 
@@ -658,6 +668,22 @@ function stepSorciere()
         }
     };
 
+    step.onSkip = () =>
+    {
+        G.witchHealChoice = 'non soigné';
+        G.witchHealTarget = victim;
+        writeLog('Sorcière : ne soigne pas la victime');
+
+        const killStep = stepSorciereKill();
+        if (killStep)
+        {
+            setCurrentStep(killStep);
+        }
+        else
+        {
+            nextStep();
+        }
+    };
     step.onSkip = () =>
     {
         writeLog('Sorcière : ne soigne pas la victime');
@@ -712,6 +738,15 @@ function stepSorciereKill()
         writeLog('Sorcière : n’utilise pas sa potion de mort');
         nextStep();
     };
+
+    if (targetToKill)
+    {
+        G.poisonUsed = true;
+        G.poisTarget = targetToKill;
+        G.witchKillTarget = targetToKill;
+        writeLog(`Sorcière empoisonne ${fmtPlayer(targetToKill)}`);
+        G.recap.push(`La Sorcière a empoisonné #${targetToKill.number} ${targetToKill.name}.`);
+    }
 
     return step;
 }
