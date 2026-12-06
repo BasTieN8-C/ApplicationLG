@@ -108,6 +108,18 @@ function handleAction(act)
         return;
     }
 
+    if (act === 'witch-heal-yes' && G && G.cur && G.cur.isHealChoice)
+    {
+        G.cur.onOk([]);
+        return;
+    }
+
+    if (act === 'witch-heal-no' && G && G.cur && G.cur.isHealChoice)
+    {
+        G.cur.onSkip();
+        return;
+    }
+
     if (act === 'confirm-yes' && G && G.pendingConfirm)
     {
         const fn = G.pendingConfirm.onConfirm;
@@ -162,8 +174,24 @@ function handleAction(act)
             return;
         }
         const chosen = [...G.sel];
-        G.sel = [];
-        G.cur.onOk(chosen);
+        if (typeof validateCurrentStep === 'function')
+        {
+            validateCurrentStep(chosen);
+        }
+        else
+        {
+            G.sel = [];
+            G.cur.onOk(chosen);
+        }
+        return;
+    }
+
+    if (act === 'next-after-valid' && G && G.stepValidated)
+    {
+        if (typeof proceedAfterValidation === 'function')
+        {
+            proceedAfterValidation();
+        }
         return;
     }
 

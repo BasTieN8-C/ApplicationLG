@@ -75,6 +75,8 @@ function startGame()
         recapOpen:       false,
         showRoles:       true,
         revealDead:      true,
+        stepValidated:   false,
+        _pendingNext:    null,
         note:            '',
         endTitle:        '',
         modal:           null,
@@ -82,6 +84,7 @@ function startGame()
         healUsed:        false,
         poisonUsed:      false,
         infectUsed:      false,
+        dictatorUsed:    false,
         pyroUsed:        false,
         foxLost:         false,
         lastProt:        null,
@@ -90,6 +93,7 @@ function startGame()
         whiteWolfTarget: null,
         protTarget:      null,
         poisTarget:      null,
+        dictatorTarget:  null,
         healedTonight:   false,
         l1:              null,
         l2:              null,
@@ -180,11 +184,52 @@ function makeStep(stepKey, title, text, roleKey, need, showList)
 
 function setCurrentStep(step)
 {
-    G.cur = step;
-    G.sel = [];
+    G.cur           = step;
+    G.sel           = [];
+    G.stepValidated = false;
+    G._pendingNext  = null;
     if (typeof draw === 'function')
     {
         draw();
+    }
+}
+
+function validateCurrentStep(chosen)
+{
+    if (!G || !G.cur)
+    {
+        return;
+    }
+
+    const onOkFn = G.cur.onOk;
+    G.sel           = [];
+    G.stepValidated = true;
+    G._pendingNext  = typeof onOkFn === 'function' ? () => onOkFn(chosen) : () => nextStep();
+
+    if (typeof draw === 'function')
+    {
+        draw();
+    }
+}
+
+function proceedAfterValidation()
+{
+    if (!G || !G.stepValidated)
+    {
+        return;
+    }
+
+    const runNext = G._pendingNext;
+    G.stepValidated = false;
+    G._pendingNext  = null;
+
+    if (typeof runNext === 'function')
+    {
+        runNext();
+    }
+    else
+    {
+        nextStep();
     }
 }
 
@@ -217,7 +262,10 @@ function startNight()
     G.whiteWolfTarget = null;
     G.protTarget      = null;
     G.poisTarget      = null;
+    G.dictatorTarget  = null;
     G.healedTonight   = false;
+    G.stepValidated   = false;
+    G._pendingNext    = null;
     G.recap           = [];
     G.recapOpen       = false;
     G.note            = '';
@@ -243,10 +291,6 @@ function startNight()
             else if (pKey === 'AMOUREUX' && G.l1 && G.l2)
             {
                 enqueue(stepAmoureux);
-            }
-            else if (pKey === 'VOYANTE_PREP' && hasAliveRole('VOYANTE'))
-            {
-                enqueue(stepVoyantePrep);
             }
             else if (pKey === 'FRATRIE' && (aliveByRole('SOEURS').length >= 2 || aliveByRole('FRERES').length >= 2))
             {
@@ -312,6 +356,10 @@ function startNight()
         else if (key === 'CHARMES' && hasAliveRole('FLUTE') && G.players.some(p => p.alive && p.charmed))
         {
             enqueue(stepCharmes);
+        }
+        else if (key === 'DICTATEUR' && hasAliveRole('DICTATEUR') && !G.dictatorUsed)
+        {
+            enqueue(stepDictateur);
         }
     }
 
@@ -387,23 +435,6 @@ function stepAmoureux()
     step.onOk = () =>
     {
         writeLog('Les Amoureux se sont reconnus');
-        nextStep();
-    };
-    return step;
-}
-
-function stepVoyantePrep()
-{
-    const step = makeStep('VOYANTE_PREP', 'Voyante', '', 'VOYANTE', 1);
-    step.onOk = sel =>
-    {
-        const target = sel[0];
-        writeLog(`Voyante (préparation) regarde ${fmtPlayer(target)}`);
-        openModal(`#${target.number} ${target.name} est : ${ROLES[target.role]}`, nextStep, true);
-    };
-    step.onSkip = () =>
-    {
-        writeLog('Voyante (préparation) : passe');
         nextStep();
     };
     return step;
@@ -587,31 +618,101 @@ function stepLoupBlanc()
 
 function stepSorciere()
 {
-    const victim    = G.wolfTarget;
-    const victimTxt = victim
-        ? `Victime des loups : #${victim.number} ${victim.name}.`
-        : 'Aucune victime des loups cette nuit.';
-    const step      = makeStep('SORCIERE', 'Sorcière', victimTxt, 'SORCIERE', 0, victim ? [victim] : []);
+    const victim      = G.wolfTarget;
+    const isProtected = victim && victim === G.protTarget;
+    const canHeal     = !G.healUsed && victim && !isProtected;
+
+    if (!canHeal)
+    {
+        return stepSorciereKill();
+    }
+
+    const step = makeStep(
+        'SORCIERE',
+        'Sorcière — Potion de soin',
+        `Cette personne est morte : #${victim.number} ${victim.name}. Veux-tu la soigner ?`,
+        'SORCIERE',
+        0,
+        [victim]
+    );
+
+    step.isHealChoice = true;
+    step.ok           = 'Oui';
+    step.skip         = 'Non';
+
     step.onOk = () =>
     {
-        if (!G.healUsed && G.wolfTarget)
+        G.healUsed      = true;
+        G.healedTonight = true;
+        writeLog(`Sorcière soigne #${victim.number} ${victim.name}`);
+        G.recap.push(`La Sorcière a soigné #${victim.number} ${victim.name}.`);
+
+        const killStep = stepSorciereKill();
+        if (killStep)
         {
-            G.healUsed      = true;
-            G.healedTonight = true;
-            writeLog(`Sorcière sauve #${G.wolfTarget.number} ${G.wolfTarget.name}`);
-            G.recap.push(`La Sorcière a soigné #${G.wolfTarget.number} ${G.wolfTarget.name}.`);
+            setCurrentStep(killStep);
         }
         else
         {
-            writeLog('Sorcière : action validée / passage');
+            nextStep();
+        }
+    };
+
+    step.onSkip = () =>
+    {
+        writeLog('Sorcière : ne soigne pas la victime');
+        const killStep = stepSorciereKill();
+        if (killStep)
+        {
+            setCurrentStep(killStep);
+        }
+        else
+        {
+            nextStep();
+        }
+    };
+
+    return step;
+}
+
+function stepSorciereKill()
+{
+    if (G.poisonUsed)
+    {
+        return null;
+    }
+
+    const step = makeStep(
+        'SORCIERE',
+        'Sorcière — Potion de mort',
+        'Veux-tu tuer quelqu’un ? Si oui, désigne la cible puis valide.',
+        'SORCIERE',
+        1,
+        []
+    );
+
+    step.ok   = 'Oui, tuer cette cible';
+    step.skip = 'Non, ne tuer personne';
+
+    step.onOk = sel =>
+    {
+        const targetToKill = sel && sel[0] ? sel[0] : null;
+        if (targetToKill)
+        {
+            G.poisonUsed = true;
+            G.poisTarget = targetToKill;
+            writeLog(`Sorcière empoisonne ${fmtPlayer(targetToKill)}`);
+            G.recap.push(`La Sorcière a empoisonné #${targetToKill.number} ${targetToKill.name}.`);
         }
         nextStep();
     };
+
     step.onSkip = () =>
     {
-        writeLog('Sorcière : passe son tour');
+        writeLog('Sorcière : n’utilise pas sa potion de mort');
         nextStep();
     };
+
     return step;
 }
 
@@ -679,6 +780,30 @@ function stepCharmes()
     return step;
 }
 
+function stepDictateur()
+{
+    const step = makeStep('DICTATEUR', 'Dictateur', '', 'DICTATEUR', 1);
+    step.onOk = sel =>
+    {
+        const target = sel[0];
+        if (!target)
+        {
+            return nextStep();
+        }
+        G.dictatorUsed   = true;
+        G.dictatorTarget = target;
+        writeLog(`Dictateur active son pouvoir sur ${fmtPlayer(target)} (mort au réveil)`);
+        G.recap.push(`Le Dictateur a désigné #${target.number} ${target.name} (mort au réveil).`);
+        nextStep();
+    };
+    step.onSkip = () =>
+    {
+        writeLog('Dictateur : n’active pas son pouvoir cette nuit');
+        nextStep();
+    };
+    return step;
+}
+
 function applyAttack(target, deadList, reason)
 {
     if (!target || !target.alive)
@@ -735,9 +860,11 @@ function eliminatePlayer(player, deadList, reason)
 
 function resolveDawn()
 {
-    G.phase = `Jour ${G.night}`;
-    G.cur   = null;
-    G.sel   = [];
+    G.phase         = `Jour ${G.night}`;
+    G.cur           = null;
+    G.sel           = [];
+    G.stepValidated = false;
+    G._pendingNext  = null;
     writeLog(`--- Jour ${G.night} ---`);
 
     const dead = [];
@@ -760,6 +887,11 @@ function resolveDawn()
     if (G.poisTarget)
     {
         eliminatePlayer(G.poisTarget, dead, 'potion de la Sorcière');
+    }
+
+    if (G.dictatorTarget)
+    {
+        eliminatePlayer(G.dictatorTarget, dead, 'pouvoir du Dictateur');
     }
 
     const summary = dead.length
@@ -944,10 +1076,12 @@ function checkVictory()
         return false;
     }
 
-    G.cur      = null;
-    G.sel      = [];
-    G.phase    = 'Fin de partie';
-    G.endTitle = result;
+    G.cur           = null;
+    G.sel           = [];
+    G.stepValidated = false;
+    G._pendingNext  = null;
+    G.phase         = 'Fin de partie';
+    G.endTitle      = result;
     writeLog(`\n*** ${result} ***`);
     openModal(result);
     return true;

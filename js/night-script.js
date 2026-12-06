@@ -2,7 +2,6 @@ const PREP_ORDER = [
     'VOLEUR',
     'CUPIDON',
     'AMOUREUX',
-    'VOYANTE_PREP',
     'FRATRIE',
     'ENFANT',
     'CHIEN',
@@ -20,7 +19,8 @@ const NIGHT_ORDER = [
     'RENARD',
     'CORBEAU',
     'FLUTE',
-    'CHARMES'
+    'CHARMES',
+    'DICTATEUR'
 ];
 
 const MJ_PROMPTS = {
@@ -41,12 +41,6 @@ const MJ_PROMPTS = {
         ask:  'Touche discrètement l’épaule des 2 élus (ils ne connaissent pas leurs rôles).',
         ok:   'Continuer',
         skip: null
-    },
-    VOYANTE_PREP: {
-        say:  'J’appelle la Voyante à se réveiller.',
-        ask:  'Espionne la carte d’un joueur.',
-        ok:   'Voir le rôle',
-        skip: 'Passer'
     },
     FRATRIE: {
         say:  'J’appelle les Deux Sœurs et les Trois Frères à se réveiller.',
@@ -110,8 +104,8 @@ const MJ_PROMPTS = {
     },
     SORCIERE: {
         say:  'J’appelle la Sorcière à se réveiller.',
-        ask:  'Découvre la victime des loups et choisit d’utiliser sa potion de vie et/ou de mort.',
-        ok:   'Valider le choix',
+        ask:  'Potion de soin puis potion de mort.',
+        ok:   'Valider',
         skip: 'Passer'
     },
     RENARD: {
@@ -122,7 +116,7 @@ const MJ_PROMPTS = {
     },
     CORBEAU: {
         say:  'J’appelle le Corbeau à se réveiller.',
-        ask:  'Désigne un joueur qui recevra +2 voix contre lui au prochain vote.',
+        ask:  'Désigne un joueur qui recevra automatiquement deux voix contre lui au prochain vote.',
         ok:   'Valider la cible',
         skip: 'Passer'
     },
@@ -137,5 +131,11 @@ const MJ_PROMPTS = {
         ask:  'Ils ne connaissent pas l’identité du Joueur de Flûte.',
         ok:   'Continuer',
         skip: null
+    },
+    DICTATEUR: {
+        say:  'J’appelle le Dictateur à se réveiller.',
+        ask:  'Active-t-il son pouvoir cette nuit ? Si oui, désigne 1 cible (mort au réveil).',
+        ok:   'Oui, désigner',
+        skip: 'Non / Passer'
     }
 };

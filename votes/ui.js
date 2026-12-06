@@ -13,7 +13,32 @@ function draw()
 
     if (typeof syncProjector === 'function' && typeof buildProjectorSnapshot === 'function')
     {
-        syncProjector(buildProjectorSnapshot());
+        const snapshot = buildProjectorSnapshot();
+        const publicInfo = [];
+
+        if (G.stepValidated && G.cur && /voyante/i.test(`${G.cur.title || ''} ${G.cur.text || ''}`) && G.sel.length)
+        {
+            const seenPlayer = G.sel[0];
+            publicInfo.push(`Voyante : ${seenPlayer.name} avait la carte ${ROLES[seenPlayer.role]}.`);
+        }
+
+        if (G.cur && G.cur.isHealChoice)
+        {
+            const text = G.cur.text || '';
+            const victim = G.players
+                .filter(p => p.name && text.includes(p.name))
+                .sort((a, b) => b.name.length - a.name.length)[0];
+            publicInfo.push(`Sorcière — potion de soin : ${victim ? `sauver ${victim.name}` : text}`);
+        }
+        else if (G.cur && /sorcière|sorciere/i.test(`${G.cur.title || ''} ${G.cur.text || ''}`) && G.sel.length)
+        {
+            publicInfo.push(`Sorcière — potion de mort : cible ${G.sel.map(p => p.name).join(', ')}.`);
+        }
+
+        syncProjector({
+            ...snapshot,
+            publicInfo
+        });
     }
 
     if (G.phase === 'Distribution')
@@ -57,7 +82,11 @@ function renderDistributionScreen()
 
 function isPlayerSelectable(p)
 {
-    if (!p || !p.alive || !G)
+    if (!p || !p.alive || !G || G.stepValidated)
+    {
+        return false;
+    }
+    if (G.cur && G.cur.isHealChoice)
     {
         return false;
     }
@@ -74,7 +103,11 @@ function isPlayerSelectable(p)
 
 function togglePlayerSelection(pid)
 {
-    if (!G)
+    if (!G || G.stepValidated)
+    {
+        return;
+    }
+    if (G.cur && G.cur.isHealChoice)
     {
         return;
     }
@@ -190,6 +223,36 @@ function renderStepPanel()
         </section>`;
     }
 
+    if (G.stepValidated)
+    {
+        const seerStep = G.cur && /voyante/i.test(`${G.cur.title || ''} ${G.cur.text || ''}`);
+        const seenPlayer = seerStep && G.sel.length ? G.sel[0] : null;
+
+        return `<section class="panel validated">
+            ${seenPlayer
+                ? `<div class="say">Carte vue par la voyante</div>
+                    <div class="card">
+                        ${av(seenPlayer, 52)}
+                        <div class="pname">${esc(seenPlayer.name)}</div>
+                        <div class="role">${esc(ROLES[seenPlayer.role])}</div>
+                    </div>
+                    <p class="ask">Valide pour passer au tour suivant.</p>`
+                : `<div class="say">✅ C’est bon, l’action est validée</div>
+                    <p class="ask">Dis aux joueurs de fermer les yeux, puis passe à l’étape suivante.</p>`}
+            <div class="actions">
+                <button class="primary" data-a="next-after-valid">${seenPlayer ? 'Valider et passer au tour suivant' : 'Étape suivante'}</button>
+            </div>
+        </section>`;
+    }
+
+    if (G.cur && G.cur.isHealChoice)
+    {
+        return `<section class="panel">
+            <div class="say">${esc(G.cur.title)}</div>
+            <p class="ask">Potion de soin : réponse en cours dans la fenêtre…</p>
+        </section>`;
+    }
+
     if (!G.cur)
     {
         return `<section class="panel">
@@ -218,6 +281,32 @@ function renderStepPanel()
             ${skipBtn}
         </div>
     </section>`;
+}
+
+function renderWitchHealModal()
+{
+    if (!G || !G.cur || !G.cur.isHealChoice || G.stepValidated)
+    {
+        return '';
+    }
+
+    const text = G.cur.text || '';
+    const victim = G.players
+        .filter(p => p.name && text.includes(p.name))
+        .sort((a, b) => b.name.length - a.name.length)[0];
+    const prompt = victim
+        ? `Cette personne est morte : ${victim.name}. Veux-tu la sauver ?`
+        : text;
+
+    return `<div class="modal-bg">
+        <div class="modal">
+            <p>${esc(prompt)}</p>
+            <div class="actions">
+                <button class="primary" data-a="witch-heal-yes">Oui</button>
+                <button data-a="witch-heal-no">Non</button>
+            </div>
+        </div>
+    </div>`;
 }
 
 function renderConfirmBox()
@@ -273,6 +362,7 @@ function renderGameScreen()
             <div class="grid">${renderPlayerCards()}</div>
         </section>
 
+        ${renderWitchHealModal()}
         ${renderConfirmBox()}
         ${renderModalBox()}
     </div>`;
