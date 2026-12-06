@@ -31,7 +31,8 @@ const ROLES = {
     ANGE:         'Ange',
     SECTAIRE:     'Abominable Sectaire',
     GITANE:       'Gitane',
-    GARDE:        'Garde Champêtre'
+    GARDE:        'Garde Champêtre',
+    DICTATEUR:    'Dictateur'
 };
 
 const WOLF      = ['LOUP', 'GMLOUP', 'INFECT', 'LGBLANC'];
@@ -40,6 +41,57 @@ const MULT      = {
     SOEURS: 2,
     FRERES: 3
 };
+
+const ROLE_GROUPS = [
+    {
+        title: '🏘️ Rôles du Village',
+        roles: [
+            'VILLAGEOIS2',
+            'VOYANTE',
+            'SORCIERE',
+            'CHASSEUR',
+            'CUPIDON',
+            'PETITE_FILLE',
+            'SALVATEUR',
+            'ANCIEN',
+            'BOUC',
+            'IDIOT',
+            'SOEURS',
+            'FRERES',
+            'RENARD',
+            'MONTREUR',
+            'JUGE',
+            'CHEVALIER',
+            'CORBEAU',
+            'SERVANTE',
+            'COMEDIEN',
+            'GITANE',
+            'GARDE',
+            'DICTATEUR'
+        ]
+    },
+    {
+        title: '🐺 Rôles Loups-Garous',
+        roles: [
+            'LOUP',
+            'GMLOUP',
+            'INFECT',
+            'LGBLANC'
+        ]
+    },
+    {
+        title: '🎭 Rôles Solitaires / Ambigus',
+        roles: [
+            'ENFANT',
+            'CHIEN',
+            'FLUTE',
+            'PYROMANE',
+            'VOLEUR',
+            'ANGE',
+            'SECTAIRE'
+        ]
+    }
+];
 
 const app = document.getElementById('app');
 const $   = s => document.querySelector(s);

@@ -1,26 +1,24 @@
-const NIGHT_ORDER = [
+const PREP_ORDER = [
     'VOLEUR',
-    'COMEDIEN',
     'CUPIDON',
     'AMOUREUX',
-    'VOYANTE',
-    'RENARD',
-    'JUGE',
-    'SOEURS',
-    'FRERES',
+    'VOYANTE_PREP',
+    'FRATRIE',
     'ENFANT',
     'CHIEN',
-    'MONTREUR',
-    'CORBEAU',
-    'PYROMANE',
+    'COMEDIEN'
+];
+
+const NIGHT_ORDER = [
     'SALVATEUR',
+    'VOYANTE',
     'LOUPS',
-    'LGBLANC',
     'INFECT',
     'GMLOUP',
-    'SORCIERE_VIE',
-    'SORCIERE_POISON',
-    'GITANE',
+    'LGBLANC',
+    'SORCIERE',
+    'RENARD',
+    'CORBEAU',
     'FLUTE',
     'CHARMES'
 ];
@@ -28,146 +26,116 @@ const NIGHT_ORDER = [
 const MJ_PROMPTS = {
     VOLEUR: {
         say:  'Le village s’endort. J’appelle le Voleur à se réveiller.',
-        ask:  'Veut-il échanger sa carte avec l’une des 2 cartes du centre ?',
-        ok:   'Échanger',
-        skip: 'Passer'
-    },
-    COMEDIEN: {
-        say:  'J’appelle le Comédien à se réveiller.',
-        ask:  'Quel pouvoir choisit-il pour cette nuit ?',
+        ask:  'Regarde les 2 cartes non distribuées et échange (ou non) la sienne.',
         ok:   'Valider',
         skip: 'Passer'
     },
     CUPIDON: {
         say:  'J’appelle Cupidon à se réveiller.',
-        ask:  'Désigne 2 joueurs qui forment le couple des amoureux.',
+        ask:  'Désigne 2 joueurs qui deviennent amoureux.',
         ok:   'Valider le couple',
         skip: 'Passer'
     },
     AMOUREUX: {
-        say:  'Les amoureux se réveillent, se regardent et se rendorment.',
-        ask:  'Vérifie que les 2 amoureux se sont bien reconnus.',
-        ok:   'Passer',
+        say:  'Les Amoureux se réveillent et se reconnaissent.',
+        ask:  'Touche discrètement l’épaule des 2 élus (ils ne connaissent pas leurs rôles).',
+        ok:   'Continuer',
         skip: null
     },
-    VOYANTE: {
+    VOYANTE_PREP: {
         say:  'J’appelle la Voyante à se réveiller.',
-        ask:  'Qui veut-elle observer ?',
+        ask:  'Espionne la carte d’un joueur.',
         ok:   'Voir le rôle',
         skip: 'Passer'
     },
-    RENARD: {
-        say:  'J’appelle le Renard à se réveiller.',
-        ask:  'Désigne le joueur central d’un groupe de 3 joueurs.',
-        ok:   'Sonder le groupe',
-        skip: 'Passer'
-    },
-    JUGE: {
-        say:  'J’appelle le Juge Bègue à se réveiller.',
-        ask:  'Veut-il préparer son signe secret pour le vote du jour ?',
-        ok:   'Valider',
-        skip: 'Passer'
-    },
-    SOEURS: {
-        say:  'J’appelle les Deux Sœurs à se réveiller.',
-        ask:  'Elles se reconnaissent et se rendorment.',
-        ok:   'Passer',
-        skip: null
-    },
-    FRERES: {
-        say:  'J’appelle les Trois Frères à se réveiller.',
-        ask:  'Ils se reconnaissent et se rendorment.',
-        ok:   'Passer',
+    FRATRIE: {
+        say:  'J’appelle les Deux Sœurs et les Trois Frères à se réveiller.',
+        ask:  'Ils se reconnaissent brièvement entre eux et se rendorment.',
+        ok:   'Continuer',
         skip: null
     },
     ENFANT: {
         say:  'J’appelle l’Enfant Sauvage à se réveiller.',
-        ask:  'Qui choisit-il comme modèle ?',
+        ask:  'Désigne son modèle (s’il meurt, l’Enfant Sauvage deviendra Loup-Garou).',
         ok:   'Valider le modèle',
         skip: 'Passer'
     },
     CHIEN: {
         say:  'J’appelle le Chien-Loup à se réveiller.',
-        ask:  'Quel camp choisit-il ?',
+        ask:  'Choisit s’il rejoint le camp du Village ou celui des Loups-Garous.',
         ok:   'Devient Loup',
-        skip: 'Rester Villageois'
+        skip: 'Camp du Village'
     },
-    MONTREUR: {
-        say:  'J’appelle le Montreur d’Ours à se réveiller.',
-        ask:  'L’ours grogne-t-il si un voisin vivant est un loup ?',
-        ok:   'Valider',
-        skip: 'Passer'
-    },
-    CORBEAU: {
-        say:  'J’appelle le Corbeau à se réveiller.',
-        ask:  'Sur quel joueur pose-t-il sa malédiction (+2 voix) ?',
-        ok:   'Valider la cible',
-        skip: 'Passer'
-    },
-    PYROMANE: {
-        say:  'J’appelle le Pyromane à se réveiller.',
-        ask:  'Veut-il déclencher l’incendie cette nuit ?',
-        ok:   'Allumer le feu',
+    COMEDIEN: {
+        say:  'J’appelle le Comédien à se réveiller.',
+        ask:  'Choisit un des 3 pouvoirs au centre de la table pour cette nuit.',
+        ok:   'Valider le pouvoir',
         skip: 'Passer'
     },
     SALVATEUR: {
         say:  'J’appelle le Salvateur à se réveiller.',
-        ask:  'Qui veut-il protéger cette nuit ?',
+        ask:  'Protège un joueur de l’attaque des loups (jamais 2 nuits de suite la même personne).',
         ok:   'Protéger',
+        skip: 'Passer'
+    },
+    VOYANTE: {
+        say:  'J’appelle la Voyante à se réveiller.',
+        ask:  'Découvre la véritable identité d’un joueur.',
+        ok:   'Voir le rôle',
         skip: 'Passer'
     },
     LOUPS: {
         say:  'J’appelle les Loups-Garous à se réveiller.',
-        ask:  'Clique sur la carte du joueur que les loups veulent tuer.',
+        ask:  'Désignent ensemble une victime. (La Petite Fille peut entrouvrir les yeux discrètement).',
         ok:   'Désigner la victime',
-        skip: 'Passer'
-    },
-    LGBLANC: {
-        say:  'J’appelle le Loup-Garou Blanc à se réveiller.',
-        ask:  'Veut-il éliminer un loup cette nuit ?',
-        ok:   'Éliminer ce loup',
         skip: 'Passer'
     },
     INFECT: {
         say:  'J’appelle l’Infect Père des Loups à se réveiller.',
-        ask:  'Veut-il infecter la victime des loups ?',
+        ask:  'Veut-il infecter la victime des loups au lieu de la tuer (1 seule fois par partie) ?',
         ok:   'Infecter',
         skip: 'Passer'
     },
     GMLOUP: {
         say:  'J’appelle le Grand-Méchant-Loup à se réveiller.',
-        ask:  'Veut-il dévorer une victime supplémentaire ?',
+        ask:  'Se réveille seul pour dévorer une seconde victime (tant qu’aucun loup n’est mort).',
         ok:   'Dévorer',
         skip: 'Passer'
     },
-    SORCIERE_VIE: {
+    LGBLANC: {
+        say:  'J’appelle le Loup-Garou Blanc à se réveiller.',
+        ask:  'Une nuit sur deux, peut éliminer un autre Loup-Garou.',
+        ok:   'Éliminer ce loup',
+        skip: 'Passer'
+    },
+    SORCIERE: {
         say:  'J’appelle la Sorcière à se réveiller.',
-        ask:  'Veut-elle soigner la victime de la nuit ?',
-        ok:   'Soigner',
+        ask:  'Découvre la victime des loups et choisit d’utiliser sa potion de vie et/ou de mort.',
+        ok:   'Valider le choix',
         skip: 'Passer'
     },
-    SORCIERE_POISON: {
-        say:  'La Sorcière est toujours réveillée.',
-        ask:  'Veut-elle empoisonner un joueur ?',
-        ok:   'Empoisonner',
+    RENARD: {
+        say:  'J’appelle le Renard à se réveiller.',
+        ask:  'Désigne un joueur : lui ou l’un de ses 2 voisins immédiats est-il un Loup-Garou ?',
+        ok:   'Sonder',
         skip: 'Passer'
     },
-    GITANE: {
-        say:  'J’appelle la Gitane à se réveiller.',
-        ask:  'Veut-elle poser sa question aux esprits ?',
-        ok:   'Valider',
+    CORBEAU: {
+        say:  'J’appelle le Corbeau à se réveiller.',
+        ask:  'Désigne un joueur qui recevra +2 voix contre lui au prochain vote.',
+        ok:   'Valider la cible',
         skip: 'Passer'
     },
     FLUTE: {
         say:  'J’appelle le Joueur de Flûte à se réveiller.',
-        ask:  'Quels joueurs charme-t-il cette nuit ?',
+        ask:  'Charme 2 nouveaux joueurs cette nuit.',
         ok:   'Charmer',
         skip: 'Passer'
     },
     CHARMES: {
-        say:  'Les joueurs charmés se réveillent et se rendorment.',
-        ask:  'Ils se reconnaissent discrètement.',
-        ok:   'Passer',
+        say:  'Les Joueurs Charmés ouvrent les yeux pour se reconnaître entre eux.',
+        ask:  'Ils ne connaissent pas l’identité du Joueur de Flûte.',
+        ok:   'Continuer',
         skip: null
     }
 };
