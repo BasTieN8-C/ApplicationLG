@@ -529,8 +529,21 @@ function stepVoyante()
     step.onOk = sel =>
     {
         const target = sel[0];
+        if (!target)
+        {
+            return nextStep();
+        }
+
         writeLog(`Voyante regarde ${fmtPlayer(target)}`);
-        openModal(`#${target.number} ${target.name} est : ${ROLES[target.role]}`, nextStep, true);
+        step.seenText = `#${target.number} ${target.name} est : ${ROLES[target.role]}`;
+        step.title    = `Voyante — Rôle découvert`;
+        step.text     = `${step.seenText} — Veux-tu passer le tour de la Voyante ?`;
+        step.need     = 0;
+        step.ok       = null;
+        step.skip     = 'Passer le tour';
+        step.onSkip   = () => nextStep();
+
+        setCurrentStep(step);
     };
     step.onSkip = () =>
     {

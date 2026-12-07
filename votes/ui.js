@@ -245,22 +245,11 @@ function renderStepPanel()
 
     if (G.stepValidated)
     {
-        const seerStep = G.cur && /voyante/i.test(`${G.cur.title || ''} ${G.cur.text || ''}`);
-        const seenPlayer = seerStep && G.sel.length ? G.sel[0] : null;
-
         return `<section class="panel validated">
-            ${seenPlayer
-                ? `<div class="say">Carte vue par la voyante</div>
-                    <div class="card">
-                        ${av(seenPlayer, 52)}
-                        <div class="pname">${esc(seenPlayer.name)}</div>
-                        <div class="role">${esc(ROLES[seenPlayer.role])}</div>
-                    </div>
-                    <p class="ask">Valide pour passer au tour suivant.</p>`
-                : `<div class="say">✅ C’est bon, l’action est validée</div>
-                    <p class="ask">Dis aux joueurs de fermer les yeux, puis passe à l’étape suivante.</p>`}
+            <div class="say">✅ C’est bon, l’action est validée</div>
+            <p class="ask">Dis aux joueurs de fermer les yeux, puis passe à l’étape suivante.</p>
             <div class="actions">
-                <button class="primary" data-a="next-after-valid">${seenPlayer ? 'Valider et passer au tour suivant' : 'Étape suivante'}</button>
+                <button class="primary" data-a="next-after-valid">Étape suivante</button>
             </div>
         </section>`;
     }
@@ -270,6 +259,23 @@ function renderStepPanel()
         return `<section class="panel">
             <div class="say">${esc(G.cur.title)}</div>
             <p class="ask">Potion de soin : réponse en cours dans la fenêtre…</p>
+        </section>`;
+    }
+
+    if (G.cur && G.cur.seenText)
+    {
+        const seenStep = G.cur;
+        const skipBtn  = seenStep.skip
+            ? `<button class="primary" data-a="skip">${esc(seenStep.skip)}</button>`
+            : '';
+
+        return `<section class="panel seer-reveal">
+            <div class="say">🔮 ${esc(seenStep.title)}</div>
+            <p class="ask"><strong>${esc(seenStep.seenText)}</strong></p>
+            <p class="mut">Le rôle est affiché. Clique pour passer le tour.</p>
+            <div class="actions">
+                ${skipBtn}
+            </div>
         </section>`;
     }
 
