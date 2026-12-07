@@ -651,23 +651,25 @@ function stepSorciere()
     const step = makeStep(
         'SORCIERE',
         'Sorcière — Potion de soin',
-        `Cette personne est morte : #${victim.number} ${victim.name}. Veux-tu la soigner ?`,
+        '',
         'SORCIERE',
         0,
         [victim]
     );
 
     step.isHealChoice = true;
+    step.title        = 'Sorcière — Potion de soin';
+    step.text         = `Ce joueur est mort : ${victim.name} (#${victim.number}). Veux-tu le sauver ?`;
     step.ok           = 'Oui';
     step.skip         = 'Non';
 
     step.onOk = () =>
     {
-        G.healUsed = true;
-        G.healedTonight = true;
-        G.witchHealChoice = 'soigné';
+        G.healUsed        = true;
+        G.healedTonight   = true;
         G.witchHealTarget = victim;
-        writeLog(`Sorcière soigne #${victim.number} ${victim.name}`);
+        G.witchHealChoice = 'sauvé';
+        writeLog(`Sorcière sauve #${victim.number} ${victim.name}`);
         G.recap.push(`La Sorcière a soigné #${victim.number} ${victim.name}.`);
 
         const killStep = stepSorciereKill();
@@ -683,23 +685,9 @@ function stepSorciere()
 
     step.onSkip = () =>
     {
-        G.witchHealChoice = 'non soigné';
         G.witchHealTarget = victim;
-        writeLog('Sorcière : ne soigne pas la victime');
-
-        const killStep = stepSorciereKill();
-        if (killStep)
-        {
-            setCurrentStep(killStep);
-        }
-        else
-        {
-            nextStep();
-        }
-    };
-    step.onSkip = () =>
-    {
-        writeLog('Sorcière : ne soigne pas la victime');
+        G.witchHealChoice = 'non sauvé';
+        writeLog('Sorcière : ne sauve pas la victime');
         const killStep = stepSorciereKill();
         if (killStep)
         {
@@ -724,22 +712,25 @@ function stepSorciereKill()
     const step = makeStep(
         'SORCIERE',
         'Sorcière — Potion de mort',
-        'Veux-tu tuer quelqu’un ? Si oui, désigne la cible puis valide.',
+        '',
         'SORCIERE',
         1,
         []
     );
 
-    step.ok   = 'Oui, tuer cette cible';
-    step.skip = 'Non, ne tuer personne';
+    step.title = 'Sorcière — Potion de mort';
+    step.text  = 'Veux-tu tuer quelqu’un ? Si oui, désigne la cible puis valide.';
+    step.ok    = 'Oui, tuer cette cible';
+    step.skip  = 'Non, ne tuer personne';
 
     step.onOk = sel =>
     {
         const targetToKill = sel && sel[0] ? sel[0] : null;
         if (targetToKill)
         {
-            G.poisonUsed = true;
-            G.poisTarget = targetToKill;
+            G.poisonUsed      = true;
+            G.poisTarget      = targetToKill;
+            G.witchKillTarget = targetToKill;
             writeLog(`Sorcière empoisonne ${fmtPlayer(targetToKill)}`);
             G.recap.push(`La Sorcière a empoisonné #${targetToKill.number} ${targetToKill.name}.`);
         }
@@ -751,15 +742,6 @@ function stepSorciereKill()
         writeLog('Sorcière : n’utilise pas sa potion de mort');
         nextStep();
     };
-
-    if (targetToKill)
-    {
-        G.poisonUsed = true;
-        G.poisTarget = targetToKill;
-        G.witchKillTarget = targetToKill;
-        writeLog(`Sorcière empoisonne ${fmtPlayer(targetToKill)}`);
-        G.recap.push(`La Sorcière a empoisonné #${targetToKill.number} ${targetToKill.name}.`);
-    }
 
     return step;
 }

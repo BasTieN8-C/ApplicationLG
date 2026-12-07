@@ -34,7 +34,7 @@ function setup()
     }).join('');
 
     app.innerHTML = `<div class="wrap">
-        <h1>🐺 Loup-Garou — Préparation</h1>
+        <h1>Loup-Garou — Préparation</h1>
 
         <section>
             <h2>Nombre de joueurs et noms</h2>
@@ -105,7 +105,7 @@ function renderPlayerInputs()
             <strong>Joueur ${idx + 1}</strong>
             ${av(previewPlayer, 36)}
             <input type="text" data-pidx="${idx}" placeholder="Nom du joueur ${idx + 1}" value="${esc(currentName)}" autocomplete="off">
-            <label class="btn">📷<input type="file" accept="image/*" data-fidx="${idx}" hidden></label>
+            <label class="btn">Photo<input type="file" accept="image/*" data-fidx="${idx}" hidden></label>
         </li>`;
     }).join('');
 }

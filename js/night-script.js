@@ -104,9 +104,9 @@ const MJ_PROMPTS = {
     },
     SORCIERE: {
         say:  'J’appelle la Sorcière à se réveiller.',
-        ask:  'Potion de soin puis potion de mort.',
-        ok:   'Valider',
-        skip: 'Passer'
+        ask:  'Veux-tu tuer quelqu’un ?',
+        ok:   'Tuer cette cible',
+        skip: 'Non / Passer'
     },
     RENARD: {
         say:  'J’appelle le Renard à se réveiller.',

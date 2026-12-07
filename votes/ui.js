@@ -224,7 +224,7 @@ function renderNightRecap()
 
     return `<section class="recap">
         <button type="button" data-a="toggle-recap">
-            ${G.recapOpen ? '🙈 Masquer le récapitulatif de la nuit' : '👁️ Afficher le récapitulatif de la nuit'}
+            ${G.recapOpen ? 'Masquer le récapitulatif de la nuit' : 'Afficher le récapitulatif de la nuit'}
         </button>
         ${bodyHtml}
     </section>`;
@@ -235,7 +235,7 @@ function renderStepPanel()
     if (dictatorMode)
     {
         return `<section class="panel alert">
-            <div class="say">👑 Dictateur — Choisis une cible à éliminer</div>
+            <div class="say">Dictateur — Choisis une cible à éliminer</div>
             <p class="ask">Clique sur la carte d’un joueur vivant (confirmation demandée).</p>
             <div class="actions">
                 <button data-a="cancel-dictator">Annuler</button>
@@ -246,7 +246,7 @@ function renderStepPanel()
     if (G.stepValidated)
     {
         return `<section class="panel validated">
-            <div class="say">✅ C’est bon, l’action est validée</div>
+            <div class="say">C’est bon, l’action est validée</div>
             <p class="ask">Dis aux joueurs de fermer les yeux, puis passe à l’étape suivante.</p>
             <div class="actions">
                 <button class="primary" data-a="next-after-valid">Étape suivante</button>
@@ -270,7 +270,7 @@ function renderStepPanel()
             : '';
 
         return `<section class="panel seer-reveal">
-            <div class="say">🔮 ${esc(seenStep.title)}</div>
+            <div class="say">${esc(seenStep.title)}</div>
             <p class="ask"><strong>${esc(seenStep.seenText)}</strong></p>
             <p class="mut">Le rôle est affiché. Clique pour passer le tour.</p>
             <div class="actions">
@@ -316,17 +316,9 @@ function renderWitchHealModal()
         return '';
     }
 
-    const text = G.cur.text || '';
-    const victim = G.players
-        .filter(p => p.name && text.includes(p.name))
-        .sort((a, b) => b.name.length - a.name.length)[0];
-        const prompt = victim
-            ? `Ce joueur est mort : ${victim.name}. Veux-tu le soigner ?`
-            : text;
-
     return `<div class="modal-bg">
         <div class="modal">
-            <p>${esc(prompt)}</p>
+            <p>${esc(G.cur.text)}</p>
             <div class="actions">
                 <button class="primary" data-a="witch-heal-yes">Oui</button>
                 <button data-a="witch-heal-no">Non</button>
@@ -372,9 +364,9 @@ function renderGameScreen()
 {
     app.innerHTML = `<div class="wrap">
         <header class="row">
-            <h1>Loup-Garou  — ${esc(G.phase)}</h1>
+            <h1>Loup-Garou — ${esc(G.phase)}</h1>
             <div class="row">
-                <button data-a="dictator-mode">👑 Tir Dictateur</button>
+                <button data-a="dictator-mode">Tir Dictateur</button>
                 <button data-a="open-proj">Écran public</button>
                 <button data-a="back-setup">Nouvelle partie</button>
             </div>

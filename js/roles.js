@@ -44,7 +44,7 @@ const MULT      = {
 
 const ROLE_GROUPS = [
     {
-        title: '🏘️ Rôles du Village',
+        title: 'Rôles du Village',
         roles: [
             'VILLAGEOIS2',
             'VOYANTE',
@@ -71,7 +71,7 @@ const ROLE_GROUPS = [
         ]
     },
     {
-        title: '🐺 Rôles Loups-Garous',
+        title: 'Rôles Loups-Garous',
         roles: [
             'LOUP',
             'GMLOUP',
@@ -80,7 +80,7 @@ const ROLE_GROUPS = [
         ]
     },
     {
-        title: '🎭 Rôles Solitaires / Ambigus',
+        title: 'Rôles Solitaires / Ambigus',
         roles: [
             'ENFANT',
             'CHIEN',
