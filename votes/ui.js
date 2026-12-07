@@ -16,19 +16,6 @@ function draw()
         const snapshot = buildProjectorSnapshot();
         const publicInfo = [];
 
-        if (
-            G.stepValidated &&
-            G.cur &&
-            G.cur.key === 'VOYANTE' &&
-            G.sel.length
-        )
-        {
-            const seenPlayer = G.sel[0];
-            publicInfo.push(
-                `Voyante : carte vue — ${seenPlayer.name} était ${ROLES[seenPlayer.role]}.`
-            );
-        }
-
         if (G.cur && G.cur.isHealChoice && G.wolfTarget)
         {
             publicInfo.push(

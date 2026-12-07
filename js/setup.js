@@ -52,6 +52,14 @@ function setup()
             <div class="role-groups">${groupsHtml}</div>
         </section>
 
+        <section>
+            <h2>Options</h2>
+            <label class="opt-check">
+                <input id="voyante-bavarde" type="checkbox" ${S.voyanteBavarde ? 'checked' : ''}>
+                <span>Voyante bavarde : affiche sur l’écran public pendant toute la journée le rôle vu par la Voyante cette nuit</span>
+            </label>
+        </section>
+
         <p id="err" class="err"></p>
         <button class="big" data-a="start">Tirer les numéros et rôles</button>
     </div>`;

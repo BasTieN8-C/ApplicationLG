@@ -94,7 +94,13 @@ function startGame()
         protTarget:      null,
         poisTarget:      null,
         dictatorTarget:  null,
-        healedTonight:   false,
+        witchHealChoice:    null,
+        witchHealTarget:    null,
+        witchKillTarget:    null,
+        voyanteBavarde:     !!S.voyanteBavarde,
+        voyanteCurrentRole: null,
+        voyanteNightRole:   null,
+        healedTonight:      false,
         l1:              null,
         l2:              null,
         model:           null,
@@ -268,10 +274,12 @@ function startNight()
     G.protTarget      = null;
     G.poisTarget      = null;
     G.dictatorTarget  = null;
-    G.witchHealChoice = null;
-    G.witchHealTarget = null;
-    G.witchKillTarget = null;
-    G.healedTonight   = false;
+    G.witchHealChoice    = null;
+    G.witchHealTarget    = null;
+    G.witchKillTarget    = null;
+    G.voyanteCurrentRole = null;
+    G.voyanteNightRole   = null;
+    G.healedTonight      = false;
     G.stepValidated   = false;
     G._pendingNext    = null;
     G.recap           = [];
@@ -526,6 +534,8 @@ function stepSalvateur()
 function stepVoyante()
 {
     const step = makeStep('VOYANTE', 'Voyante', '', 'VOYANTE', 1);
+    step.directOk = true;
+
     step.onOk = sel =>
     {
         const target = sel[0];
@@ -534,19 +544,28 @@ function stepVoyante()
             return nextStep();
         }
 
+        const roleName = ROLES[target.role];
+        G.voyanteCurrentRole = roleName;
+        G.voyanteNightRole   = roleName;
+
         writeLog(`Voyante regarde ${fmtPlayer(target)}`);
-        step.seenText = `#${target.number} ${target.name} est : ${ROLES[target.role]}`;
-        step.title    = `Voyante — Rôle découvert`;
+        step.seenText = `#${target.number} ${target.name} est : ${roleName}`;
+        step.title    = 'Voyante — Rôle découvert';
         step.text     = `${step.seenText} — Veux-tu passer le tour de la Voyante ?`;
         step.need     = 0;
         step.ok       = null;
         step.skip     = 'Passer le tour';
-        step.onSkip   = () => nextStep();
+        step.onSkip   = () =>
+        {
+            G.voyanteCurrentRole = null;
+            nextStep();
+        };
 
         setCurrentStep(step);
     };
     step.onSkip = () =>
     {
+        G.voyanteCurrentRole = null;
         writeLog('Voyante : passe son tour');
         nextStep();
     };

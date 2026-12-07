@@ -8,6 +8,12 @@ app.addEventListener('input', e =>
         return;
     }
 
+    if (target.id === 'voyante-bavarde')
+    {
+        S.voyanteBavarde = !!target.checked;
+        return;
+    }
+
     if (target.dataset.pidx !== undefined)
     {
         setPlayerName(parseInt(target.dataset.pidx, 10), target.value);
@@ -36,6 +42,12 @@ app.addEventListener('change', e =>
     if (target.id === 'pcount')
     {
         setPlayerCount(target.value);
+        return;
+    }
+
+    if (target.id === 'voyante-bavarde')
+    {
+        S.voyanteBavarde = !!target.checked;
         return;
     }
 
@@ -174,7 +186,7 @@ function handleAction(act)
             return;
         }
         const chosen = [...G.sel];
-        if (typeof validateCurrentStep === 'function')
+        if (!G.cur.directOk && typeof validateCurrentStep === 'function')
         {
             validateCurrentStep(chosen);
         }

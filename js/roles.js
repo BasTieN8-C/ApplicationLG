@@ -107,16 +107,17 @@ const ch = typeof BroadcastChannel !== 'undefined'
     : null;
 
 const S = {
-    playerCount: 6,
-    names:       [],
-    photos:      [],
-    cnt:         {
+    playerCount:    6,
+    names:          [],
+    photos:         [],
+    voyanteBavarde: false,
+    cnt:            {
         LOUP:     2,
         VOYANTE:  1,
         SORCIERE: 1,
         CHASSEUR: 1
     },
-    photo:       null
+    photo:          null
 };
 
 let G = null;

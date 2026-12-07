@@ -464,3 +464,78 @@ input[type="text"]
     margin: 0;
     color: #ffd0c9;
 }
+
+.opt-check
+{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    font-size: 0.96rem;
+    color: var(--text-main);
+}
+
+.opt-check input[type="checkbox"]
+{
+    width: 18px;
+    height: 18px;
+    accent-color: var(--accent-moon);
+    cursor: pointer;
+}
+
+.proj .seer-big-banner
+{
+    margin-top: 18px;
+    padding: 26px 24px;
+    border-radius: 16px;
+    text-align: center;
+    background: linear-gradient(180deg, rgba(35, 44, 72, 0.96), rgba(16, 20, 34, 0.98));
+    border: 2px solid var(--accent-moon);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65);
+}
+
+.proj .seer-big-label
+{
+    font-size: 1rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+}
+
+.proj .seer-big-role
+{
+    margin-top: 10px;
+    font-size: clamp(2.1rem, 5.5vw, 3.6rem);
+    font-weight: 800;
+    line-height: 1.12;
+    color: var(--accent-moon);
+}
+
+.proj .seer-day-banner
+{
+    margin-top: 16px;
+    padding: 16px 20px;
+    border-radius: 12px;
+    background: rgba(226, 184, 87, 0.14);
+    border: 1px solid var(--border-gold);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.proj .seer-day-label
+{
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+.proj .seer-day-role
+{
+    font-size: 1.55rem;
+    font-weight: 800;
+    color: var(--accent-moon);
+}
